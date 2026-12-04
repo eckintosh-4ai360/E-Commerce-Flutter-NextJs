@@ -5,7 +5,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { errorMessage } from '@/lib/client/api';
 
 type Source = 'saved' | 'environment' | 'missing';
-type Settings = { encryptionReady: boolean; smsSenderId: string; smsKeySource: Source; gmailUser: string; gmailPasswordSource: Source };
+type Settings = { alertEmail: string; alertPhone: string; encryptionReady: boolean; smsSenderId: string; smsKeySource: Source; gmailUser: string; gmailPasswordSource: Source };
 function sourceLabel(source: Source) {
   return source === 'saved' ? 'Saved in admin settings' : source === 'environment' ? 'Configured in server environment' : 'Not configured';
 }
@@ -13,6 +13,8 @@ function sourceLabel(source: Source) {
 export default function SettingsPage() {
   const { authedFetch } = useAuth();
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertPhone, setAlertPhone] = useState('');
   const [sender, setSender] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [email, setEmail] = useState('');
@@ -26,22 +28,24 @@ export default function SettingsPage() {
   const load = useCallback(async () => {
     try {
       const result = await authedFetch<{ settings: Settings }>('/api/admin/settings');
-      setSettings(result.settings); setSender(result.settings.smsSenderId); setEmail(result.settings.gmailUser); setError('');
+      setSettings(result.settings); setSender(result.settings.smsSenderId); setEmail(result.settings.gmailUser); setAlertEmail(result.settings.alertEmail); setAlertPhone(result.settings.alertPhone); setError('');
     } catch (e) { setError(errorMessage(e)); }
   }, [authedFetch]);
   useEffect(() => { void load(); }, [load]);
 
-  async function save(event: FormEvent<HTMLFormElement>, kind: 'sms' | 'email') {
+  async function save(event: FormEvent<HTMLFormElement>, kind: 'sms' | 'email' | 'alerts') {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
       const body = kind === 'sms'
         ? { smsSenderId: sender.trim(), ...(apiKey.trim() ? { smsApiKey: apiKey.trim() } : {}), ...(clearKey ? { clearSmsApiKey: true } : {}) }
-        : { gmailUser: email.trim(), ...(password.trim() ? { gmailPassword: password } : {}), ...(clearPassword ? { clearGmailPassword: true } : {}) };
+        : kind === 'email' ? { gmailUser: email.trim(), ...(password.trim() ? { gmailPassword: password } : {}), ...(clearPassword ? { clearGmailPassword: true } : {}) }
+        : { alertEmail: alertEmail.trim(), alertPhone: alertPhone.trim() };
       const result = await authedFetch<{ settings: Settings }>('/api/admin/settings', { method: 'PATCH', body });
       setSettings(result.settings);
       if (kind === 'sms') { setSender(result.settings.smsSenderId); setApiKey(''); setClearKey(false); }
-      else { setEmail(result.settings.gmailUser); setPassword(''); setClearPassword(false); }
-      setMessage(kind === 'sms' ? 'SMS settings saved.' : 'Email settings saved.');
+      else if (kind === 'email') { setEmail(result.settings.gmailUser); setPassword(''); setClearPassword(false); }
+      else { setAlertEmail(result.settings.alertEmail); setAlertPhone(result.settings.alertPhone); }
+      setMessage(kind === 'sms' ? 'SMS settings saved.' : kind === 'email' ? 'Email settings saved.' : 'Admin notification recipients saved.');
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   }
 
@@ -51,6 +55,16 @@ export default function SettingsPage() {
     {message && <div role="status" className="admin-alert">{message}</div>}
     {!settings ? <p>Loading settings…</p> : <>
       {!settings.encryptionReady && <div className="admin-alert admin-alert--error">Set SETTINGS_ENCRYPTION_KEY on the server before saving API keys or app passwords.</div>}
+      <form className="admin-card" onSubmit={event => void save(event, 'alerts')} style={{ marginBottom: 20 }}>
+        <h2>Admin notifications</h2>
+        <p>Receive SMS and email when a customer places an order or submits a Buy for me request, and when payment is confirmed.</p>
+        <div className="admin-form-grid">
+          <label>Admin notification phone<input className="admin-input" type="tel" maxLength={20} value={alertPhone} onChange={event => setAlertPhone(event.target.value)} placeholder="e.g. 024 123 4567" /></label>
+          <label>Admin notification email<input className="admin-input" type="email" maxLength={254} value={alertEmail} onChange={event => setAlertEmail(event.target.value)} /></label>
+        </div>
+        <p>Configure the mNotify and Google email settings below to enable delivery. If the email is blank, the first ADMIN_EMAILS address is used.</p>
+        <button className="admin-btn admin-btn--primary" disabled={busy}>Save notification recipients</button>
+      </form>
       <div className="admin-grid admin-grid--2">
         <form className="admin-card" onSubmit={event => void save(event, 'sms')}>
           <h2>mNotify SMS</h2>
