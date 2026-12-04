@@ -284,6 +284,7 @@ export const createBuyForMeSchema = z.object({
   itemUrl: text('Item link', 1, 2048).refine((value) => {
     try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol); } catch { return false; }
   }, 'Enter a valid http or https product link.'),
+  imageUrl: z.string().url().max(2048).refine((value) => { try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'res.cloudinary.com'; } catch { return false; } }, 'Invalid image URL.').nullish(),
   itemValue: z.number().finite().nonnegative().max(1_000_000),
   currency: z.enum(['USD', 'GBP', 'EUR', 'GHS']),
   quantity: z.number().int().min(1).max(100),

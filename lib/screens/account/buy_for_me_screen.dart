@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../config/countries.dart';
 
 import '../../services/account_service.dart';
 import '../../widgets/common.dart';
@@ -44,6 +47,8 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
   };
   String _currency = 'USD', _shippingMode = 'AIR', _delivery = 'DELIVERY';
   bool _insurance = false, _busy = false;
+  String? _country;
+  XFile? _image;
   String? _error, _message;
   List<Map<String, dynamic>> _requests = [];
 
@@ -81,17 +86,27 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
       _message = null;
     });
     try {
-      final result =
-          await context.read<AccountService>().submitBuyForMeRequest({
+      final service = context.read<AccountService>();
+      String? imageUrl;
+      if (_image != null) {
+        final bytes = await _image!.readAsBytes();
+        if (bytes.length > 5 * 1024 * 1024) {
+          throw Exception('Image must be under 5 MB.');
+        }
+        imageUrl = await service.uploadBuyForMeImage(bytes, _image!.name);
+      }
+      final result = await service.submitBuyForMeRequest({
         'itemName': value('itemName'),
         'itemUrl': value('itemUrl'),
+        'imageUrl': imageUrl,
         'itemValue': double.parse(value('itemValue')),
         'currency': _currency,
         'quantity': num.parse(value('quantity')).toInt(),
         'retailerShipping': value('retailerShipping').isEmpty
             ? null
             : double.parse(value('retailerShipping')),
-        'shippingFrom': value('shippingFrom'),
+        'shippingFrom':
+            _country == '__other' ? value('shippingFrom') : _country,
         'shippingMode': _shippingMode,
         'category': value('category'),
         'instructions': value('instructions'),
@@ -110,6 +125,8 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
         _message = result;
         _delivery = 'DELIVERY';
         _insurance = false;
+        _country = null;
+        _image = null;
       });
       await _load();
     } catch (e) {
@@ -177,6 +194,32 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
                         ? 'Enter a valid product link.'
                         : null;
                   }),
+                  OutlinedButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            try {
+                              final image = await ImagePicker()
+                                  .pickImage(source: ImageSource.gallery);
+                              if (image != null && mounted) {
+                                setState(() => _image = image);
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                setState(() => _error = friendlyError(e));
+                              }
+                            }
+                          },
+                    icon: const Icon(Icons.image_outlined),
+                    label: Text(_image == null
+                        ? 'Upload product image (optional)'
+                        : _image!.name),
+                  ),
+                  if (_image != null)
+                    TextButton(
+                        onPressed: () => setState(() => _image = null),
+                        child: const Text('Remove image')),
+                  const SizedBox(height: 14),
                   textField('itemValue', 'Item value (per item)',
                       keyboard:
                           const TextInputType.numberWithOptions(decimal: true),
@@ -198,8 +241,32 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
                       keyboard:
                           const TextInputType.numberWithOptions(decimal: true),
                       validator: (v) => _number(v, optional: true)),
-                  textField('shippingFrom', 'Shipping from country',
-                      required: true, maxLength: 80),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(_country),
+                    initialValue: _country,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                        labelText: 'Shipping from country'),
+                    items: [
+                      ...countries.map((name) => DropdownMenuItem(
+                          value: name,
+                          child: Text(name, overflow: TextOverflow.ellipsis))),
+                      const DropdownMenuItem(
+                          value: '__other',
+                          child: Text('Other (type a country)')),
+                    ],
+                    validator: (value) =>
+                        value == null ? 'Please select a country.' : null,
+                    onChanged: (value) => setState(() => _country = value),
+                  ),
+                  const SizedBox(height: 14),
+                  if (_country == '__other')
+                    textField('shippingFrom', 'Enter country',
+                        required: true,
+                        maxLength: 80,
+                        validator: (v) => (v?.trim().length ?? 0) < 2
+                            ? 'Enter at least 2 characters.'
+                            : null),
                   DropdownButtonFormField<String>(
                       initialValue: _shippingMode,
                       decoration:

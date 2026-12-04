@@ -204,6 +204,7 @@ model BuyForMeRequest {
   customerEmail   String?
   itemName        String
   itemUrl         String
+  imageUrl        String?
   itemValue       Float
   currency        String
   quantity        Int

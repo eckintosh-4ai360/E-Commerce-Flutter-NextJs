@@ -87,6 +87,12 @@ class AccountService {
         .toList();
   }
 
+  Future<String> uploadBuyForMeImage(List<int> bytes, String filename) async {
+    final payload =
+        await _api.uploadImage('/me/buy-for-me/upload', bytes, filename);
+    return payload['imagePath'] as String;
+  }
+
   Future<String> submitBuyForMeRequest(Map<String, dynamic> body) async {
     final payload = await _api.post('/me/buy-for-me', auth: true, body: body);
     return payload['message'] as String? ?? 'Request submitted.';

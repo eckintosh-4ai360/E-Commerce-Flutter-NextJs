@@ -183,6 +183,9 @@ test('buy for me requests validate retailer links, delivery and quantities', () 
     contactName: 'Ama Mensah', contactPhone: '024 307 3148',
   };
   assert.equal(createBuyForMeSchema.safeParse(request).success, true);
+  assert.equal(createBuyForMeSchema.safeParse({ ...request, imageUrl: 'https://res.cloudinary.com/demo/image/upload/item.jpg' }).success, true);
+  assert.equal(createBuyForMeSchema.safeParse({ ...request, imageUrl: 'https://example.com/item.jpg' }).success, false);
+  assert.equal(createBuyForMeSchema.safeParse({ ...request, shippingFrom: 'Custom country' }).success, true);
   assert.equal(createBuyForMeSchema.safeParse({ ...request, itemUrl: 'javascript:alert(1)' }).success, false);
   assert.equal(createBuyForMeSchema.safeParse({ ...request, quantity: 1.5 }).success, false);
   assert.equal(createBuyForMeSchema.safeParse({ ...request, deliveryAddress: '' }).success, false);

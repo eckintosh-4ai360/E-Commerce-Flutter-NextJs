@@ -70,6 +70,34 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(String path) =>
       _send('DELETE', path, auth: true);
 
+  Future<Map<String, dynamic>> uploadImage(
+      String path, List<int> bytes, String filename) async {
+    final token = await _tokenProvider?.call();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('Sign in with Google to continue.',
+          statusCode: 401);
+    }
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files
+          .add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    try {
+      final response = await http.Response.fromStream(
+          await _client.send(request).timeout(const Duration(seconds: 60)));
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw ApiException(payload['error'] as String? ?? 'Upload failed.',
+            statusCode: response.statusCode);
+      }
+      return payload;
+    } on TimeoutException {
+      throw const ApiException('The upload timed out. Please try again.');
+    } on http.ClientException {
+      throw const ApiException(
+          'Could not upload the image. Check your connection and try again.');
+    }
+  }
+
   Future<Map<String, dynamic>> _send(
     String method,
     String path, {
