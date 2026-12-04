@@ -365,7 +365,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget _buildFeatureStrip() {
     final features = [
       (Icons.local_shipping_outlined, 'Free\nShipping'),
-      (Icons.replay, 'Easy\nReturns'),
       (Icons.verified_outlined, '100%\nAuthentic'),
       (Icons.headset_mic_outlined, '24/7\nSupport'),
     ];

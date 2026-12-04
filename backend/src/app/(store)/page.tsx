@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Headset, RotateCcw, Truck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Headset, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -168,13 +168,6 @@ export default async function HomePage() {
           <span>
             Flexible <br />
             Delivery
-          </span>
-        </div>
-        <div>
-          <RotateCcw size={22} aria-hidden="true" />
-          <span>
-            Easy <br />
-            Returns
           </span>
         </div>
         <div>
