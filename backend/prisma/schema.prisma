@@ -240,5 +240,7 @@ model MessagingSettings {
   smsApiKeyEncrypted    String?
   gmailUser             String?
   gmailPasswordEncrypted String?
+  alertEmail             String?
+  alertPhone             String?
   updatedAt             DateTime @updatedAt
 }

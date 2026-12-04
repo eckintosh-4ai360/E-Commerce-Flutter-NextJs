@@ -71,6 +71,8 @@ export async function getMailSettings() { return resolveMailSettings(await getMe
 export function settingsStatus(settings: MessagingSettings | null) {
   return {
     encryptionReady: encryptionKeyConfigured(),
+    alertEmail: settings?.alertEmail ?? process.env.ADMIN_EMAILS?.split(',')[0]?.trim() ?? '',
+    alertPhone: settings?.alertPhone ?? '',
     smsSenderId: settings?.smsSenderId ?? process.env.MNOTIFY_SENDER_ID?.trim() ?? '',
     smsKeySource: settings?.smsApiKeyEncrypted ? 'saved' : process.env.MNOTIFY_API_KEY?.trim() ? 'environment' : 'missing',
     gmailUser: settings?.gmailUser ?? process.env.GMAIL_USER?.trim() ?? '',
@@ -78,8 +80,10 @@ export function settingsStatus(settings: MessagingSettings | null) {
   };
 }
 
-export async function saveMessagingSettings(input: { smsSenderId?: string | null; smsApiKey?: string; clearSmsApiKey?: boolean; gmailUser?: string | null; gmailPassword?: string; clearGmailPassword?: boolean }) {
+export async function saveMessagingSettings(input: { smsSenderId?: string | null; smsApiKey?: string; clearSmsApiKey?: boolean; gmailUser?: string | null; gmailPassword?: string; clearGmailPassword?: boolean; alertEmail?: string | null; alertPhone?: string | null }) {
   const data = {
+    ...(input.alertEmail !== undefined ? { alertEmail: input.alertEmail || null } : {}),
+    ...(input.alertPhone !== undefined ? { alertPhone: input.alertPhone || null } : {}),
     ...(input.smsSenderId !== undefined ? { smsSenderId: input.smsSenderId || null } : {}),
     ...(input.gmailUser !== undefined ? { gmailUser: input.gmailUser || null } : {}),
     ...(input.smsApiKey ? { smsApiKeyEncrypted: encryptCredential(input.smsApiKey, 'smsApiKey') } : input.clearSmsApiKey ? { smsApiKeyEncrypted: null } : {}),

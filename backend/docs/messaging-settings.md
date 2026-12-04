@@ -7,3 +7,7 @@ Before saving credentials in the admin page, set `SETTINGS_ENCRYPTION_KEY` in th
 Secrets are encrypted with AES-256-GCM before storage and are never returned to the admin browser. Only accounts in `ADMIN_EMAILS` can access the settings API. Use HTTPS for the admin site. Saved values override the existing `MNOTIFY_SENDER_ID`, `MNOTIFY_API_KEY`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD` environment settings. When a saved value is removed or empty, the corresponding environment setting is used if present.
 
 Synchronize the Prisma schema as part of deployment before using the settings. Configuration is separate from actual provider validation: test email delivery and an mNotify SMS with your own accounts after setup.
+
+## Admin notifications
+
+Enter an admin notification phone number and email address in Settings. If no notification email is saved, the first address in `ADMIN_EMAILS` is used. Configure both mNotify and Google email credentials above. A new order generates an alert marked awaiting payment; a verified payment generates another alert. Buy for me requests and confirmed quote payments also generate alerts. SMS and email are independent and delivery failures are logged; these notifications are best effort and are not automatically retried.

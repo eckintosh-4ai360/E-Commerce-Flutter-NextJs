@@ -21,10 +21,11 @@ export async function settleBuyForMePayment(payment: PaystackWebhookPayment) {
   if (!matchesBuyForMePayment(payment, quote, getPaystackLiveSecret().startsWith('sk_live_'))) {
     throw new HttpError(409, 'Payment did not match this quote.');
   }
-  await prisma.buyForMeRequest.updateMany({
+  const updated = await prisma.buyForMeRequest.updateMany({
     where: { id: quote.id, quoteReference: payment.reference, quotePaidAt: null },
     data: { quotePaidAt: new Date() },
   });
+  return { quote, newlyPaid: updated.count === 1 };
 }
 
 export async function initializeQuoteCheckout(quote: BuyForMeRequest) {

@@ -37,7 +37,7 @@ test('saved settings override environment values without exposing secrets in sta
   try {
     const settings: MessagingSettings = {
       id: 'delivery', smsSenderId: 'NewSender', smsApiKeyEncrypted: encryptCredential('saved-sms-secret', 'smsApiKey'),
-      gmailUser: 'new@example.com', gmailPasswordEncrypted: encryptCredential('saved-mail-secret', 'gmailPassword'), updatedAt: new Date(),
+      alertEmail: null, alertPhone: null, gmailUser: 'new@example.com', gmailPasswordEncrypted: encryptCredential('saved-mail-secret', 'gmailPassword'), updatedAt: new Date(),
     };
     assert.deepEqual(resolveSmsSettings(settings), { sender: 'NewSender', key: 'saved-sms-secret' });
     assert.deepEqual(resolveMailSettings(settings), { user: 'new@example.com', password: 'saved-mail-secret' });

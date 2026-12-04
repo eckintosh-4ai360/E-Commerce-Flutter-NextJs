@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 
+import { notifyAdmin, orderAlert } from '@/lib/admin-notifications';
 import { requireUser } from '@/lib/auth';
 import { rememberCheckoutDetails } from '@/lib/customers';
 import { HttpError } from '@/lib/errors';
@@ -23,6 +24,7 @@ export const POST = route(async (request) => {
   }
 
   const { order, created } = await createOrder(user, input, readIdempotencyKey(request));
+  if (created) after(() => notifyAdmin(orderAlert(order, false)));
   const payment = await hostedPaystackCheckoutForOrder(order);
   if (created) {
     after(() =>

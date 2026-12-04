@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 
+import { buyForMeAlert, notifyAdmin, orderAlert } from '@/lib/admin-notifications';
 import { settleBuyForMePayment } from '@/lib/buy-for-me-payment';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 import {
@@ -32,12 +33,14 @@ export async function POST(request: Request) {
     }
 
     if (event.data.reference.startsWith('buyforme-')) {
-      await settleBuyForMePayment(event.data);
+      const settlement = await settleBuyForMePayment(event.data);
+      if (settlement?.newlyPaid) after(() => notifyAdmin(buyForMeAlert(settlement.quote, true)));
       return Response.json({ received: true });
     }
     const settlement = await settlePaystackPayment(event.data);
     if (settlement?.newlyPaid) {
       after(() => sendOrderConfirmationEmail(settlement.order));
+      after(() => notifyAdmin(orderAlert(settlement.order, true)));
     }
     return Response.json({ received: true });
   } catch (error) {

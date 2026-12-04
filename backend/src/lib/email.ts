@@ -84,6 +84,11 @@ async function sendEmail({
   }
 }
 
+export async function sendAdminNotificationEmail(to: string, subject: string, message: string, link: string) {
+  return sendEmail({ to, subject, text: `${message}\n\nOpen admin: ${link}`,
+    html: `<p>${escapeHtml(message).replaceAll('\n', '<br />')}</p><p><a href="${escapeHtml(link)}">Open admin</a></p>` });
+}
+
 function layout({
   heading,
   paragraphs,
