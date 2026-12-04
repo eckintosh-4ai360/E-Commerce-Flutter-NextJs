@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/countries.dart';
 
@@ -322,8 +323,12 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
                       child: Text(_busy ? 'Submitting…' : 'Submit request')),
                 ])),
         const SizedBox(height: 28),
-        const Text('Your requests',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        Row(children: [
+          const Expanded(
+              child: Text('Your requests',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          TextButton(onPressed: _load, child: const Text('Refresh')),
+        ]),
         if (_requests.isEmpty)
           const Padding(
               padding: EdgeInsets.only(top: 12),
@@ -332,7 +337,36 @@ class _BuyForMeFormState extends State<_BuyForMeForm> {
           Card(
               child: ListTile(
                   title: Text(item['itemName'] as String? ?? ''),
-                  subtitle: Text(
-                      '${(item['status'] as String? ?? '').replaceAll('_', ' ')}${item['adminNote'] == null ? '' : '\n${item['adminNote']}'}'))),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          '${(item['status'] as String? ?? '').replaceAll('_', ' ')}${item['adminNote'] == null ? '' : '\n${item['adminNote']}'}'),
+                      if (item['quoteAmountPesewas'] is num)
+                        Text(
+                            'Final total: GHS ${((item['quoteAmountPesewas'] as num) / 100).toStringAsFixed(2)} · ${item['quotePaidAt'] == null ? 'Awaiting payment' : 'Paid'}'),
+                      if (item['quotePaymentUrl'] is String &&
+                          item['quotePaidAt'] == null)
+                        TextButton(
+                          onPressed: () async {
+                            final url =
+                                Uri.tryParse(item['quotePaymentUrl'] as String);
+                            if (url == null ||
+                                url.scheme != 'https' ||
+                                url.host != 'checkout.paystack.com' ||
+                                !await launchUrl(url,
+                                    mode: LaunchMode.externalApplication)) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            'Could not open the payment link.')));
+                              }
+                            }
+                          },
+                          child: const Text('Pay with Paystack'),
+                        ),
+                    ],
+                  ))),
       ]);
 }

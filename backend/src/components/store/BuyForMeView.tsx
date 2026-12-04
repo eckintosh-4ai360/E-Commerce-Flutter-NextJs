@@ -5,7 +5,7 @@ import { errorMessage } from '@/lib/client/api';
 import { countries } from '@/lib/countries';
 import { RequireAuth } from './RequireAuth';
 
-type Item = { id: string; itemName: string; status: string; adminNote: string | null; createdAt: string };
+type Item = { id: string; itemName: string; status: string; adminNote: string | null; createdAt: string; quoteAmountPesewas: number | null; quotePaymentUrl: string | null; quotePaidAt: string | null };
 const field: React.CSSProperties = { display: 'grid', gap: 6 };
 function RequestForm() {
   const { authedFetch } = useAuth();
@@ -68,7 +68,7 @@ function RequestForm() {
       {message && <div role="status">{message}</div>}
       <button className="btn btn-primary" disabled={busy}>{busy ? 'Submitting…' : 'Submit request'}</button>
     </form>
-    <section style={{ marginTop: 32 }}><h2>Your requests</h2>{items.length === 0 ? <p>No requests yet.</p> : items.map(item => <div className="card" key={item.id} style={{ marginBottom: 12 }}><strong>{item.itemName}</strong><p>{item.status.replaceAll('_', ' ')} · {new Date(item.createdAt).toLocaleDateString()}</p>{item.adminNote && <p>{item.adminNote}</p>}</div>)}</section>
+    <section style={{ marginTop: 32 }}><h2>Your requests</h2><button type="button" className="btn btn-outline" onClick={() => void load()}>Refresh requests</button>{items.length === 0 ? <p>No requests yet.</p> : items.map(item => <div className="card" key={item.id} style={{ marginBottom: 12 }}><strong>{item.itemName}</strong><p>{item.status.replaceAll('_', ' ')} · {new Date(item.createdAt).toLocaleDateString()}</p>{item.adminNote && <p>{item.adminNote}</p>}{item.quoteAmountPesewas !== null && <p>Final total: GHS {(item.quoteAmountPesewas / 100).toFixed(2)} · {item.quotePaidAt ? 'Paid' : 'Awaiting payment'}</p>}{item.quotePaymentUrl && !item.quotePaidAt && <a className="btn btn-primary" href={item.quotePaymentUrl} target="_blank" rel="noopener noreferrer">Pay with Paystack</a>}</div>)}</section>
   </>;
 }
 export function BuyForMeView() { return <div className="container narrow" style={{ paddingTop: 32, paddingBottom: 60 }}><h1 className="page-title">Buy for me</h1><p className="page-subtitle">Found an item elsewhere? Send us the details and we’ll contact you after reviewing your request. No payment is taken now.</p><RequireAuth title="Sign in to request an item"><RequestForm /></RequireAuth></div>; }
