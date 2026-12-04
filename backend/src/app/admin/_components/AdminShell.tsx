@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   RotateCcw,
+  Settings,
   ShoppingBag,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -24,6 +25,7 @@ const navItems = [
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/returns', label: 'Returns', icon: RotateCcw },
   { href: '/admin/buy-for-me', label: 'Buy for me', icon: ShoppingBag },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 function isActive(pathname: string, href: string) {
