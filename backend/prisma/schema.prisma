@@ -220,6 +220,12 @@ model BuyForMeRequest {
   contactPhone    String
   status          String   @default("REQUESTED")
   adminNote       String?
+  quoteAmountPesewas Int?
+  quoteReference  String?  @unique
+  quoteEmail      String?
+  quotePaymentUrl String?
+  quoteSmsSentAt  DateTime?
+  quotePaidAt     DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

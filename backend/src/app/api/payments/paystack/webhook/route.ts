@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 
+import { settleBuyForMePayment } from '@/lib/buy-for-me-payment';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 import {
   isPaystackWebhookPayment,
@@ -30,6 +31,10 @@ export async function POST(request: Request) {
       return Response.json({ received: true });
     }
 
+    if (event.data.reference.startsWith('buyforme-')) {
+      await settleBuyForMePayment(event.data);
+      return Response.json({ received: true });
+    }
     const settlement = await settlePaystackPayment(event.data);
     if (settlement?.newlyPaid) {
       after(() => sendOrderConfirmationEmail(settlement.order));

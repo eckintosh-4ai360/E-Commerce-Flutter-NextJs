@@ -17,7 +17,7 @@ export type PaystackWebhookPayment = {
   customer?: { email?: string };
 };
 
-function getPaystackLiveSecret() {
+export function getPaystackLiveSecret() {
   const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
   if (!secret) {
     throw new HttpError(
