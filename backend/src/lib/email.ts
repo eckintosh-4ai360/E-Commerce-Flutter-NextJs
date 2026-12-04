@@ -3,6 +3,7 @@ import nodemailer from 'nodemailer';
 
 import { getPublicBaseUrl } from './http';
 import { formatMoney } from './money';
+import { getMailSettings } from './messaging-settings';
 import { trackingCodeFor } from './serializers';
 import { paymentMethodLabel, storeConfig } from './store-config';
 
@@ -51,17 +52,11 @@ async function sendEmail({
     return { status: 'skipped', message: 'Customer does not have an email address on file.' };
   }
 
-  const gmailUser = process.env.GMAIL_USER?.trim();
-  const appPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
-  if (!gmailUser || !appPassword) {
-    return {
-      status: 'skipped',
-      message:
-        'Email delivery is not configured yet. Set GMAIL_USER and GMAIL_APP_PASSWORD in the server environment.',
-    };
-  }
-
   try {
+    const { user: gmailUser, password: appPassword } = await getMailSettings();
+    if (!gmailUser || !appPassword) {
+      return { status: 'skipped', message: 'Email delivery is not configured yet. Update the admin messaging settings.' };
+    }
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: { user: gmailUser, pass: appPassword },

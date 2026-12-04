@@ -16,7 +16,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (request, {
   rateLimit(`buy-for-me:quote:${admin.email}`, { limit: 15, windowMs: 60_000 });
   const { id } = await params;
   const { amountPesewas } = await readJson(request, schema);
-  mNotifyConfig();
+  const smsConfig = await mNotifyConfig();
   getPaystackLiveSecret();
   const prisma = getPrisma();
   let item = await prisma.buyForMeRequest.findUnique({ where: { id } });
@@ -41,7 +41,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (request, {
     item = await prisma.buyForMeRequest.findUniqueOrThrow({ where: { id } });
   }
   if (!item.quotePaymentUrl || item.quotePaidAt) throw new HttpError(409, 'The payment link is unavailable or already paid.');
-  await sendQuoteSms(item.contactPhone, `GlobaCart GH: Your Buy for me total is GHS ${(amountPesewas / 100).toFixed(2)}. Pay securely: ${item.quotePaymentUrl}`);
+  await sendQuoteSms(item.contactPhone, `GlobaCart GH: Your Buy for me total is GHS ${(amountPesewas / 100).toFixed(2)}. Pay securely: ${item.quotePaymentUrl}`, smsConfig);
   await prisma.buyForMeRequest.update({ where: { id }, data: { quoteSmsSentAt: new Date() } });
   return jsonResponse({ message: 'mNotify accepted the payment link for sending.' }, { headers: privateNoStoreHeaders });
 });

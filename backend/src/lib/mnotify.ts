@@ -1,8 +1,8 @@
 import { HttpError } from './errors';
+import { getSmsSettings } from './messaging-settings';
 
-export function mNotifyConfig() {
-  const key = process.env.MNOTIFY_API_KEY?.trim();
-  const sender = process.env.MNOTIFY_SENDER_ID?.trim();
+export async function mNotifyConfig() {
+  const { key, sender } = await getSmsSettings();
   if (!key || !sender || sender.length > 11) {
     throw new HttpError(503, 'SMS is not configured. Set the mNotify API key and approved sender ID.');
   }
@@ -16,8 +16,8 @@ export function isMNotifyAccepted(value: unknown) {
     Number(result.summary?.international_dropped ?? 0) === 0;
 }
 
-export async function sendQuoteSms(phone: string, message: string) {
-  const { key, sender } = mNotifyConfig();
+export async function sendQuoteSms(phone: string, message: string, config?: { key: string; sender: string }) {
+  const { key, sender } = config ?? await mNotifyConfig();
   const url = new URL('https://api.mnotify.com/api/sms/quick');
   url.searchParams.set('key', key);
   let response: Response;

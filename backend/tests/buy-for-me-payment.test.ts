@@ -39,9 +39,9 @@ test('SMS uses the mNotify quick endpoint and reports rejected recipients', asyn
       assert.equal(body.message, 'Pay securely');
       return Response.json({ status: 'success', code: '2000', summary: { total_sent: 1 } });
     };
-    await sendQuoteSms('0241234567', 'Pay securely');
+    await sendQuoteSms('0241234567', 'Pay securely', { key: 'test-key', sender: 'GlobaCart' });
     globalThis.fetch = async () => Response.json({ status: 'success', code: '2000', summary: { total_sent: 0, international_dropped: 1 } });
-    await assert.rejects(sendQuoteSms('0241234567', 'Pay securely'), /did not accept/);
+    await assert.rejects(sendQuoteSms('0241234567', 'Pay securely', { key: 'test-key', sender: 'GlobaCart' }), /did not accept/);
   } finally {
     globalThis.fetch = originalFetch;
     if (oldKey === undefined) delete process.env.MNOTIFY_API_KEY; else process.env.MNOTIFY_API_KEY = oldKey;

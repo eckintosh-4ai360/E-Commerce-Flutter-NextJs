@@ -1,6 +1,6 @@
 # Buy for me payments
 
-Set `MNOTIFY_API_KEY` to an enabled mNotify v2 API key and `MNOTIFY_SENDER_ID` to an approved sender ID (at most 11 characters) in the server environment. Keep the key secret. Configure matching Paystack keys and the existing Paystack webhook URL; the webhook must be publicly reachable. `PUBLIC_APP_URL` must be the public HTTPS storefront address.
+Configure an enabled mNotify v2 API key and an approved sender ID (at most 11 characters) in admin Settings or via `MNOTIFY_API_KEY` and `MNOTIFY_SENDER_ID` in the server environment. See [messaging settings](messaging-settings.md) for the encryption key required by admin Settings. Keep the key secret. Configure matching Paystack keys and the existing Paystack webhook URL; the webhook must be publicly reachable. `PUBLIC_APP_URL` must be the public HTTPS storefront address.
 
 The admin enters the total including all fees in GHS. A quote's amount and Paystack reference cannot be changed once created, because an issued checkout link can still be paid. The admin can resend the same link. mNotify acceptance means it accepted the message, not that it was delivered. The quick SMS endpoint does not support all international destinations; check mNotify for rejected recipients.
 
