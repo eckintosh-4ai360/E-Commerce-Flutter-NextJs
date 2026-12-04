@@ -18,7 +18,7 @@ export function orderAlert(order: OrderWithRelations, paid: boolean): Alert {
   return {
     subject: `Order #${code}: ${status}`,
     message: `Order #${code} is ${status}.\nTotal: ${total}\nCustomer: ${order.customerName}\nPhone: ${order.customerPhone}`,
-    sms: `GlobaCart: Order #${code}, ${total}, ${status}. Check admin.`,
+    sms: `Order #${code}, ${total}, ${status}. Check admin.`,
     path: `/admin/orders/${encodeURIComponent(order.id)}`,
   };
 }
@@ -30,7 +30,7 @@ export function buyForMeAlert(request: BuyForMeRequest, paid: boolean): Alert {
   return {
     subject: `Buy for me #${code}: ${status}`,
     message: `Buy for me #${code}: ${status}.\nItem: ${request.itemName}\nCustomer: ${request.contactName}\nPhone: ${request.contactPhone}${total}`,
-    sms: `GlobaCart: Buy for me #${code}, ${status}. Check admin.`,
+    sms: `Buy for me #${code}, ${status}. Check admin.`,
     path: '/admin/buy-for-me',
   };
 }
