@@ -2,7 +2,8 @@
 
 import { Heart, Search, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useCart } from '@/components/providers/CartProvider';
@@ -20,6 +21,27 @@ const navLinks = [
   { href: '/track', label: 'Track order' },
 ];
 
+function MainNavigation() {
+  const pathname = usePathname();
+  const featured = useSearchParams().get('featured');
+
+  return (
+    <nav className="site-nav" aria-label="Main">
+      {navLinks.map((link) => {
+        const [path, query] = link.href.split('?');
+        const linkFeatured = new URLSearchParams(query).get('featured');
+        const active = pathname === path && (path !== '/shop' ||
+          (linkFeatured ? featured === linkFeatured : featured !== 'new' && featured !== 'sale'));
+        return (
+          <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined}>
+            {link.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { user } = useAuth();
@@ -31,17 +53,13 @@ export function SiteHeader() {
       <div className="container site-header__inner">
         <BrandLogo />
 
-        <nav className="site-nav" aria-label="Main">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? 'page' : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <Suspense fallback={
+          <nav className="site-nav" aria-label="Main">
+            {navLinks.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          </nav>
+        }>
+          <MainNavigation />
+        </Suspense>
 
         <form className="header-search" action="/shop" role="search">
           <Search size={18} aria-hidden="true" />
