@@ -68,11 +68,11 @@ export async function generateMetadata({ searchParams }: ShopPageProps): Promise
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const filters = parseCatalogFilters(await searchParams);
-  const [products, allProducts, categories] = await Promise.all([
-    listProducts(filters),
-    getActiveProducts(),
-    getCategories(),
-  ]);
+  const [allProducts, categories] = await Promise.all([getActiveProducts(), getCategories()]);
+  // The default listing is already loaded for the filter facets. Reuse it,
+  // and keep filtered queries separate so one request does not occupy three
+  // database connections at once.
+  const products = shopHref(filters) === '/shop' ? allProducts : await listProducts(filters);
   const facets = buildFacets(allProducts);
   const items = products.map((product) => serialiseProduct(product, { absoluteImages: false }));
   const filterProps = { filters, colors: facets.colors, sizes: facets.sizes, maxPrice: facets.maxPrice };
