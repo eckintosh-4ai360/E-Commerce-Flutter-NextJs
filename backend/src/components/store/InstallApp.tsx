@@ -152,7 +152,7 @@ export function InstallAppPrompt() {
       <button className="install-prompt__close" type="button" aria-label="Dismiss install prompt" onClick={dismiss}>
         <X size={20} aria-hidden="true" />
       </button>
-      <img src="/icons/icon-192.png" alt="" width="52" height="52" />
+      <img src="/icons/logo-192.png" alt="" width="52" height="52" />
       <div className="install-prompt__content">
         <h2>Add GlobaCart to your device</h2>
         <p>Open the website from your home screen or desktop, just like an app.</p>
