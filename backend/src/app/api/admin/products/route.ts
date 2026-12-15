@@ -1,9 +1,12 @@
+import { after } from 'next/server';
+
 import { requireAdmin } from '@/lib/auth';
 import { isPrismaError } from '@/lib/errors';
 import { jsonResponse, privateNoStoreHeaders, readJson, route } from '@/lib/http';
 import { getPrisma } from '@/lib/prisma';
 import { revalidateStorefront } from '@/lib/revalidate';
 import { createProductSchema } from '@/lib/validation';
+import { reindexProductById } from '@/lib/visual-search/product-index';
 
 export const runtime = 'nodejs';
 
@@ -53,6 +56,9 @@ export const POST = route(async (request) => {
         data: { ...data, id: (last?.id ?? 0) + 1 },
       });
       revalidateStorefront();
+      // Fingerprint the photos for visual search without delaying the save.
+      after(() => reindexProductById(product.id).catch((error) =>
+        console.error('[visual-search] Could not index new product', error)));
       return jsonResponse(
         { message: 'Product created.', product },
         { status: 201, headers: privateNoStoreHeaders },

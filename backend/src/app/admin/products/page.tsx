@@ -1,6 +1,6 @@
 'use client';
 
-import { ArchiveRestore, Check, ChevronDown, ImageIcon, Package, PackageX, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArchiveRestore, Check, ChevronDown, ImageIcon, Package, PackageX, Pencil, Plus, RefreshCw, ScanSearch, Search, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -382,6 +382,84 @@ function ColorPhotoPicker({ color, index, images, assigned, open, onToggle, onCl
   );
 }
 
+type VisualIndexStatus = {
+  total: number;
+  indexed: number;
+  failed: number;
+  pending: number;
+  groqConfigured: boolean;
+};
+
+/** Shows how many products can be found by photo search and refreshes the fingerprints. */
+function VisualSearchIndexPanel({ refreshKey }: { refreshKey: number }) {
+  const { authedFetch } = useAuth();
+  const [status, setStatus] = useState<VisualIndexStatus | null>(null);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadStatus = useCallback(() => {
+    return authedFetch<VisualIndexStatus>('/api/admin/visual-search')
+      .then(setStatus)
+      .catch((caught) => setError(errorMessage(caught)));
+  }, [authedFetch]);
+
+  useEffect(() => {
+    void loadStatus();
+  }, [loadStatus, refreshKey]);
+
+  const rebuild = async () => {
+    setRunning(true);
+    setError(null);
+    try {
+      let startedAt: string | undefined;
+      // Each request handles a batch; keep going until nothing is left.
+      for (let round = 0; round < 50; round += 1) {
+        const result = await authedFetch<{ remaining: number; startedAt: string }>(
+          '/api/admin/visual-search',
+          { method: 'POST', body: startedAt ? { startedAt } : {} },
+        );
+        startedAt = result.startedAt;
+        await loadStatus();
+        if (result.remaining === 0) break;
+      }
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  if (!status && !error) return null;
+
+  return (
+    <div className="admin-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginBottom: 16, padding: 16 }}>
+      <ScanSearch size={22} style={{ color: 'var(--a-gold)', flexShrink: 0 }} aria-hidden="true" />
+      <div style={{ flex: 1, minWidth: 220 }}>
+        <strong>Search by photo</strong>
+        {status ? (
+          <p style={{ margin: '2px 0 0', color: 'var(--a-text-2)', fontSize: 13 }}>
+            {status.indexed} of {status.total} products ready
+            {status.pending > 0 ? ` · ${status.pending} waiting` : ''}
+            {status.failed > 0 ? ` · ${status.failed} with photos that could not be read` : ''}
+            {' · '}
+            {status.groqConfigured ? 'Groq item recognition on' : 'Groq item recognition off (set GROQ_API_KEY)'}
+          </p>
+        ) : null}
+        {error ? <p style={{ margin: '2px 0 0', color: 'var(--a-red)', fontSize: 13 }}>{error}</p> : null}
+      </div>
+      <button
+        type="button"
+        className="admin-btn admin-btn--sm"
+        onClick={rebuild}
+        disabled={running || !status || (status.pending === 0 && status.failed === 0)}
+      >
+        <RefreshCw size={14} style={running ? { animation: 'admin-spin 0.8s linear infinite' } : undefined} />
+        {running ? 'Updating…' : 'Update index'}
+      </button>
+    </div>
+  );
+}
+
 export default function ProductsPage() {
   const { authedFetch } = useAuth();
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -534,6 +612,8 @@ export default function ProductsPage() {
 
       {notice ? <div className={`admin-alert admin-alert--${notice.tone}`} role="status">{notice.text}</div> : null}
       {loadError ? <div className="admin-alert admin-alert--error">{loadError}</div> : null}
+
+      <VisualSearchIndexPanel refreshKey={products?.length ?? 0} />
 
       <div className="admin-toolbar" style={{ alignItems: 'center' }}>
         <div className="admin-search">

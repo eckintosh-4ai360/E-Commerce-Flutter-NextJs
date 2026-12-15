@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { after } from 'next/server';
 
 import { requireAdmin } from '@/lib/auth';
 import { HttpError } from '@/lib/errors';
@@ -18,6 +19,7 @@ import {
   updateProductSchema,
 } from '@/lib/validation';
 import { parseColorImages, parseList } from '@/lib/serializers';
+import { indexedImagePaths, reindexProductById } from '@/lib/visual-search/product-index';
 
 export const runtime = 'nodejs';
 
@@ -119,6 +121,13 @@ export const PUT = route<Context>(async (request, { params }) => {
     data,
   });
   revalidateStorefront();
+  const photosChanged =
+    indexedImagePaths(existing).join('\n') !== indexedImagePaths(product).join('\n');
+  if (photosChanged || (existing.isArchived && !product.isArchived)) {
+    // Refresh the visual search fingerprints without delaying the save.
+    after(() => reindexProductById(product.id).catch((error) =>
+      console.error('[visual-search] Could not reindex product', error)));
+  }
   return jsonResponse(
     { message: 'Product updated.', product },
     { headers: privateNoStoreHeaders },
