@@ -77,7 +77,12 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          © {new Date().getFullYear()} {storeConfig.name}. {storeConfig.tagline}.
+          <span>
+            © {new Date().getFullYear()} {storeConfig.name}. {storeConfig.tagline}.
+          </span>
+          <span className="footer-credit">
+            Developed by <strong>Eckintosh Technologies</strong>
+          </span>
         </div>
       </div>
     </footer>
