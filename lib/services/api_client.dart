@@ -77,14 +77,43 @@ class ApiClient {
       throw const ApiException('Sign in with Google to continue.',
           statusCode: 401);
     }
+    return _sendImage(path, bytes, filename, field: 'file', token: token);
+  }
+
+  /// Sends a photo to an endpoint that needs no sign-in, such as search by
+  /// photo.
+  Future<Map<String, dynamic>> postPublicImage(
+    String path,
+    List<int> bytes,
+    String filename, {
+    String field = 'image',
+  }) =>
+      _sendImage(path, bytes, filename, field: field);
+
+  Future<Map<String, dynamic>> _sendImage(
+    String path,
+    List<int> bytes,
+    String filename, {
+    required String field,
+    String? token,
+  }) async {
     final request = http.MultipartRequest('POST', _uri(path))
-      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Accept'] = 'application/json'
       ..files
-          .add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+          .add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
     try {
       final response = await http.Response.fromStream(
           await _client.send(request).timeout(const Duration(seconds: 60)));
-      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      Map<String, dynamic> payload = const {};
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) payload = decoded;
+      } on FormatException {
+        payload = const {};
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw ApiException(payload['error'] as String? ?? 'Upload failed.',
             statusCode: response.statusCode);

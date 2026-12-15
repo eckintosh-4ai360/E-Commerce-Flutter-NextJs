@@ -15,6 +15,7 @@ import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/local_store.dart';
 import 'services/order_service.dart';
+import 'services/visual_search_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -49,6 +50,8 @@ class _GlobaCartAppState extends State<GlobaCartApp> {
   );
   late final OrderService _orderService = OrderService(_api);
   late final AccountService _accountService = AccountService(_api);
+  late final VisualSearchService _visualSearchService =
+      VisualSearchService(_api);
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +59,7 @@ class _GlobaCartAppState extends State<GlobaCartApp> {
       providers: [
         RepositoryProvider.value(value: _orderService),
         RepositoryProvider.value(value: _accountService),
+        RepositoryProvider.value(value: _visualSearchService),
       ],
       child: MultiBlocProvider(
         providers: [
