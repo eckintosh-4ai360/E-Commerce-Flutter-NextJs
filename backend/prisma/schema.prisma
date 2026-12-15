@@ -65,8 +65,22 @@ model Product {
   updatedAt     DateTime       @updatedAt
   orderItems    OrderItem[]
   wishlistItems WishlistItem[]
+  visualIndex   ProductVisualIndex?
 
   @@index([isArchived, category])
+}
+
+// Visual search fingerprints of a product's photos, computed on this server
+// and rebuilt whenever the photos or the fingerprint format change.
+model ProductVisualIndex {
+  productId Int      @id
+  version   Int
+  // JSON list of the image paths the fingerprints were computed from.
+  sources   String
+  // JSON list of fingerprints; empty when none of the photos could be read.
+  images    String
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
 // One row per Firebase user, created lazily on first authenticated request.
