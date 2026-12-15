@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of an item to find similar products in the store.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a product image for your Buy for me request.</string>
+	<string>Choose a photo to search for similar products or to attach to your Buy for me request.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

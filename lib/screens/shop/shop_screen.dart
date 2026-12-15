@@ -11,6 +11,7 @@ import '../../models/product.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/product_card.dart';
 import '../product_detail/product_detail_screen.dart';
+import '../visual_search/visual_search_screen.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -135,11 +136,24 @@ class _ShopScreenState extends State<ShopScreen> {
                                     fontSize: 28,
                                   ),
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.filter_list),
-                                  onPressed: () {
-                                    _scaffoldKey.currentState?.openEndDrawer();
-                                  },
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: 'Search by photo',
+                                      icon: const Icon(
+                                          Icons.photo_camera_outlined),
+                                      onPressed: () =>
+                                          startVisualSearch(context),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.filter_list),
+                                      onPressed: () {
+                                        _scaffoldKey.currentState
+                                            ?.openEndDrawer();
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

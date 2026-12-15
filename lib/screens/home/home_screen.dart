@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/brand_logo.dart';
 import '../product_detail/product_detail_screen.dart';
+import '../visual_search/visual_search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -188,11 +189,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       const Icon(Icons.search,
                           color: AppTheme.textMed, size: 22),
                       const SizedBox(width: 12),
-                      Text(
-                        'Search GlobaCart...',
-                        style: GoogleFonts.kumbhSans(
-                          color: AppTheme.textMed,
-                          fontSize: 14,
+                      Expanded(
+                        child: Text(
+                          'Search GlobaCart...',
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.kumbhSans(
+                            color: AppTheme.textMed,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: 'Search by photo',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => startVisualSearch(context),
+                          child: const Padding(
+                            padding: EdgeInsets.fromLTRB(10, 10, 0, 10),
+                            child: Icon(Icons.photo_camera_outlined,
+                                color: AppTheme.primary, size: 22),
+                          ),
                         ),
                       ),
                     ],
