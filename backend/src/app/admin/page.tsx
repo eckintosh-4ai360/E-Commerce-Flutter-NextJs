@@ -2,7 +2,7 @@
 
 import { AlertCircle, CheckCircle, Clock, Package, RotateCcw, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { useAuth } from '@/components/providers/AuthProvider';
 import { errorMessage } from '@/lib/client/api';
@@ -36,11 +36,14 @@ type Stats = {
 
 function Kpi({ icon, label, value, sub, color, href }: { icon: ReactNode; label: string; value: ReactNode; sub?: string; color: string; href?: string }) {
   const body = (
-    <div className="admin-card kpi" style={{ height: '100%' }}>
-      <div className="kpi__icon" style={{ background: `${color}1f`, color }}>{icon}</div>
-      <div>
-        <div className="kpi__value">{value}</div>
+    <div className="admin-card kpi" style={{ '--kpi-accent': color } as CSSProperties}>
+      <div className="kpi__top">
+        <div className="kpi__icon">{icon}</div>
+        <span className="kpi__ring" aria-hidden="true" />
+      </div>
+      <div className="kpi__content">
         <div className="kpi__label">{label}</div>
+        <div className="kpi__value">{value}</div>
         {sub ? <div className="kpi__sub">{sub}</div> : null}
       </div>
     </div>
@@ -80,7 +83,7 @@ export default function AdminDashboard() {
   const countFor = (status: string) => statusBreakdown.find((entry) => entry.status === status)?.count ?? 0;
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-dashboard">
       <div className="admin-page-head">
         <div>
           <h1>Dashboard</h1>
@@ -88,17 +91,19 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      <h2 className="admin-dashboard__section-title">Store overview</h2>
       <div className="admin-grid admin-grid--kpi">
-        <Kpi icon={<TrendingUp size={22} />} label="Revenue (excl. cancelled)" value={formatMoney(stats.totalRevenue, { decimals: 0 })} sub={`${formatMoney(stats.revenueThisMonth, { decimals: 0 })} this month`} color="#9a5200" />
-        <Kpi icon={<ShoppingBag size={22} />} label="Total orders" value={stats.totalOrders} sub={`${stats.ordersThisMonth} this month`} color="#2563c9" href="/admin/orders" />
-        <Kpi icon={<Clock size={22} />} label="Pending orders" value={stats.pendingOrders} sub="Awaiting action" color="#9a5b00" href="/admin/orders?status=PENDING" />
-        <Kpi icon={<RotateCcw size={22} />} label="Open returns" value={stats.openReturns} sub="Requested or approved" color="#c65d1b" href="/admin/returns" />
-        <Kpi icon={<Package size={22} />} label="Products" value={stats.totalProducts} sub={`${stats.outOfStockCount} out of stock`} color="#7551b5" href="/admin/products" />
-        <Kpi icon={<AlertCircle size={22} />} label="Out of stock" value={stats.outOfStockCount} sub="Need restocking" color="#c43d3d" />
-        <Kpi icon={<CheckCircle size={22} />} label="Delivered" value={countFor('DELIVERED')} sub="Completed orders" color="#167a3f" />
-        <Kpi icon={<Wallet size={22} />} label="Average order" value={formatMoney(stats.totalOrders > 0 ? stats.totalRevenue / Math.max(1, stats.totalOrders - countFor('CANCELLED')) : 0, { decimals: 0 })} sub="Excluding cancelled" color="#187d91" />
+        <Kpi icon={<TrendingUp size={22} />} label="Revenue (excl. cancelled)" value={formatMoney(stats.totalRevenue, { decimals: 0 })} sub={`${formatMoney(stats.revenueThisMonth, { decimals: 0 })} this month`} color="#6355ef" />
+        <Kpi icon={<ShoppingBag size={22} />} label="Total orders" value={stats.totalOrders} sub={`${stats.ordersThisMonth} this month`} color="#55b6dc" href="/admin/orders" />
+        <Kpi icon={<Clock size={22} />} label="Pending orders" value={stats.pendingOrders} sub="Awaiting action" color="#7854df" href="/admin/orders?status=PENDING" />
+        <Kpi icon={<RotateCcw size={22} />} label="Open returns" value={stats.openReturns} sub="Requested or approved" color="#28bf91" href="/admin/returns" />
+        <Kpi icon={<Package size={22} />} label="Products" value={stats.totalProducts} sub={`${stats.outOfStockCount} out of stock`} color="#6355ef" href="/admin/products" />
+        <Kpi icon={<AlertCircle size={22} />} label="Out of stock" value={stats.outOfStockCount} sub="Need restocking" color="#e87985" />
+        <Kpi icon={<CheckCircle size={22} />} label="Delivered" value={countFor('DELIVERED')} sub="Completed orders" color="#28bf91" />
+        <Kpi icon={<Wallet size={22} />} label="Average order" value={formatMoney(stats.totalOrders > 0 ? stats.totalRevenue / Math.max(1, stats.totalOrders - countFor('CANCELLED')) : 0, { decimals: 0 })} sub="Excluding cancelled" color="#55b6dc" />
       </div>
 
+      <h2 className="admin-dashboard__section-title">Order activity</h2>
       <div className="admin-grid admin-grid--2">
         <div className="admin-card">
           <h2>Orders by status</h2>
