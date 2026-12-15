@@ -20,6 +20,7 @@ A full-stack Ghanaian e-commerce store. Customers can shop in the **Flutter mobi
 - **Cart**: per-variant lines, saved on the device, prices refreshed from the live catalogue, free-shipping progress.
 - **Checkout**: Google sign-in, saved addresses, online card or Mobile Money payment through Paystack, server-side pricing, protection against duplicate submissions and price changes.
 - **After purchase**: confirmation and status emails, order timeline, public tracking by code (personal details hidden), cancel while pending, return requests within 14 days, buy again.
+- **Search by photo**: shoppers upload or snap a photo and get similar products from the catalogue. Matching runs on the server itself (colour, outline and pattern fingerprints computed with sharp; the photo is never stored). With an optional free Groq key, a vision model also names the item so the right kind of product ranks first.
 - **Buy for me**: customers can request an item from another retailer in the app or website; admins review it, contact the customer and update its status and note. Item values are estimates, and no payment is collected through this request.
 - **Admin**: dashboard, paginated order search, status updates with customer notes and emails, product management (products that appear in orders are archived, not deleted), return handling.
 
@@ -99,6 +100,19 @@ npm run db:seed
 ```
 
 The seed is safe to rerun because products are upserted by id.
+
+#### Search by photo
+
+Product photos are fingerprinted automatically when a product is created or
+its photos change, and the first searches fill in any product that has none.
+To index the whole catalogue at once (for example right after the first
+deploy), open **Admin → Products** and click **Update index** in the *Search by
+photo* panel.
+
+Visual matching needs no keys. To also let Groq recognise the item, set
+`GROQ_API_KEY` in the Vercel server environment. Groq's free tier allows only a
+few image requests a minute; when it is busy, searches fall back to visual
+matching on their own.
 
 ### 2. Flutter app
 
