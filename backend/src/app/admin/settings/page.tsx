@@ -49,7 +49,7 @@ export default function SettingsPage() {
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   }
 
-  return <div className="admin-page">
+  return <div className="admin-page admin-settings">
     <div className="admin-page-head"><div><h1>Messaging settings</h1><p>Configure SMS and Google email for customer notifications.</p></div></div>
     {error && <div className="admin-alert admin-alert--error" role="alert">{error}</div>}
     {message && <div role="status" className="admin-alert">{message}</div>}

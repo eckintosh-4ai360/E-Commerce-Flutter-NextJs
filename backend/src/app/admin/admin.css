@@ -1,22 +1,22 @@
 .admin-root {
-  --a-bg: #f5f7fb;
-  --a-surface: #ffffff;
-  --a-surface-2: #f8fafc;
-  --a-surface-hover: #f1f5f9;
-  --a-line: #e3e8ef;
-  --a-line-strong: #cfd8e3;
-  --a-text: #172033;
-  --a-text-2: #5c6b82;
-  --a-text-3: #8995a7;
-  --a-gold: #9a5200;
+  --a-bg: #e9ecfa;
+  --a-surface: #f8f9ff;
+  --a-surface-2: #edeffc;
+  --a-surface-hover: #e7e9fb;
+  --a-line: #dce0f3;
+  --a-line-strong: #c6cbed;
+  --a-text: #20223b;
+  --a-text-2: #5d647e;
+  --a-text-3: #727b94;
+  --a-gold: #5144c9;
   --a-green: #167a3f;
   --a-blue: #2563c9;
-  --a-purple: #7551b5;
+  --a-purple: #6c4fc5;
   --a-yellow: #9a5b00;
   --a-red: #c43d3d;
 
   min-height: 100vh;
-  background: var(--a-bg);
+  background: linear-gradient(145deg, #eef0fc 0%, #e6e9fa 56%, #f0f1fc 100%);
   color: var(--a-text);
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 14px;
@@ -44,9 +44,10 @@
   display: flex;
   flex-direction: column;
   width: 248px;
-  background: var(--a-surface);
-  border-right: 1px solid var(--a-line);
-  box-shadow: 4px 0 24px rgb(22 34 54 / 3%);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #f0f1ff 0%, #e4e7fb 100%);
+  border-right: 1px solid rgb(255 255 255 / 80%);
+  box-shadow: 8px 0 30px rgb(76 82 155 / 10%);
 }
 
 .admin-brand {
@@ -54,7 +55,7 @@
   align-items: center;
   gap: 11px;
   padding: 22px 20px;
-  border-bottom: 1px solid var(--a-line);
+  border-bottom: 1px solid rgb(255 255 255 / 75%);
   text-decoration: none;
 }
 
@@ -109,7 +110,7 @@
   margin-bottom: 4px;
   padding: 10px 12px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   color: var(--a-text-2);
   text-decoration: none;
   font-size: 14px;
@@ -122,16 +123,17 @@
 }
 
 .admin-nav a[aria-current='page'] {
-  border-color: #f1d3ad;
-  background: #fff7ed;
+  border-color: rgb(255 255 255 / 80%);
+  background: #f7f7ff;
   color: var(--a-gold);
+  box-shadow: 0 5px 14px rgb(80 87 166 / 12%);
   font-weight: 700;
 }
 
 .admin-sidebar__foot {
   padding: 16px 20px;
   border-top: 1px solid var(--a-line);
-  background: #fbfcfe;
+  background: rgb(248 249 255 / 45%);
   font-size: 12px;
   color: var(--a-text-2);
   word-break: break-all;
@@ -166,6 +168,7 @@
 
 .admin-page {
   max-width: 1440px;
+  min-height: 100vh;
   padding: 40px 48px 56px;
 }
 
@@ -176,6 +179,8 @@
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 30px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgb(255 255 255 / 75%);
 }
 
 .admin-page-head h1 {
@@ -192,10 +197,10 @@
 
 .admin-card {
   padding: 22px;
-  border: 1px solid var(--a-line);
-  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 20px;
   background: var(--a-surface);
-  box-shadow: 0 1px 2px rgb(22 34 54 / 3%);
+  box-shadow: 0 5px 0 #d7dcf4, 0 14px 28px rgb(80 87 166 / 12%);
 }
 
 .admin-card h2 {
@@ -225,11 +230,6 @@
   min-height: 100vh;
   max-width: none;
   background: linear-gradient(145deg, #eef0fc 0%, #e6e9fa 56%, #f0f1fc 100%);
-}
-
-.admin-dashboard .admin-page-head {
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgb(255 255 255 / 75%);
 }
 
 .admin-dashboard__section-title {
@@ -333,10 +333,10 @@ a:hover .kpi {
 
 .admin-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--a-line);
-  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 20px;
   background: var(--a-surface);
-  box-shadow: 0 1px 2px rgb(22 34 54 / 3%);
+  box-shadow: 0 5px 0 #d7dcf4, 0 14px 28px rgb(80 87 166 / 12%);
 }
 
 .admin-table {
@@ -348,7 +348,7 @@ a:hover .kpi {
 .admin-table th {
   padding: 13px 16px;
   border-bottom: 1px solid var(--a-line);
-  background: #fbfcfe;
+  background: #f0f1fc;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.8px;
@@ -359,7 +359,7 @@ a:hover .kpi {
 
 .admin-table td {
   padding: 13px 16px;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #e4e7f5;
   vertical-align: middle;
 }
 
@@ -368,7 +368,7 @@ a:hover .kpi {
 }
 
 .admin-table tbody tr:hover {
-  background: #fbfcfe;
+  background: #f0f1fc;
 }
 
 .admin-table tr:last-child td {
@@ -386,7 +386,7 @@ a:hover .kpi {
   gap: 6px;
   padding: 9px 16px;
   border: 1px solid var(--a-line-strong);
-  border-radius: 8px;
+  border-radius: 11px;
   background: var(--a-surface);
   color: var(--a-text);
   font-size: 13px;
@@ -399,7 +399,7 @@ a:hover .kpi {
 }
 
 .admin-btn:hover:not(:disabled) {
-  border-color: #aebac8;
+  border-color: #a9afe0;
   background: var(--a-surface-hover);
   box-shadow: 0 2px 5px rgb(22 34 54 / 8%);
 }
@@ -417,12 +417,12 @@ a:hover .kpi {
   border-color: var(--a-gold);
   background: var(--a-gold);
   color: #fff;
-  box-shadow: 0 2px 5px rgb(154 82 0 / 18%);
+  box-shadow: 0 5px 14px rgb(81 68 201 / 24%);
 }
 
 .admin-btn--primary:hover:not(:disabled) {
-  border-color: #7d4200;
-  background: #7d4200;
+  border-color: #4034ae;
+  background: #4034ae;
 }
 
 .admin-btn--danger {
@@ -458,8 +458,8 @@ a:hover .kpi {
   width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--a-line-strong);
-  border-radius: 8px;
-  background: var(--a-surface);
+  border-radius: 11px;
+  background: #fff;
   color: var(--a-text);
   font-size: 14px;
   outline: none;
@@ -468,14 +468,14 @@ a:hover .kpi {
 
 .admin-input::placeholder,
 .admin-textarea::placeholder {
-  color: #9ca7b7;
+  color: #747d96;
 }
 
 .admin-input:focus,
 .admin-select:focus,
 .admin-textarea:focus {
   border-color: var(--a-gold);
-  box-shadow: 0 0 0 3px rgb(154 82 0 / 12%);
+  box-shadow: 0 0 0 3px rgb(99 85 239 / 16%);
 }
 
 .admin-textarea {
@@ -636,7 +636,7 @@ a:hover .kpi {
 .admin-chip {
   padding: 8px 14px;
   border: 1px solid var(--a-line);
-  border-radius: 8px;
+  border-radius: 11px;
   background: var(--a-surface);
   color: var(--a-text-2);
   font-size: 12px;
@@ -661,7 +661,7 @@ a:hover .kpi {
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
@@ -672,7 +672,7 @@ a:hover .kpi {
 .admin-tag {
   display: inline-block;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 11px;
   font-weight: 650;
 }
@@ -684,6 +684,30 @@ a:hover .kpi {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
+  border-color: #d0d2f1;
+  background: #f4f3ff;
+  color: var(--a-gold);
+}
+
+.admin-settings form > label,
+.admin-settings .admin-form-grid > label {
+  display: block;
+  color: var(--a-text-2);
+  font-weight: 600;
+}
+
+.admin-settings label > .admin-input {
+  display: block;
+  margin-top: 6px;
+}
+
+.admin-settings form p {
+  color: var(--a-text-2);
+  line-height: 1.5;
+}
+
+.admin-root input[type='checkbox'] {
+  accent-color: var(--a-gold);
 }
 
 .admin-alert--success {
@@ -722,7 +746,7 @@ a:hover .kpi {
 .admin-spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid #e9d2b6;
+  border: 3px solid #d7dbf5;
   border-top-color: var(--a-gold);
   border-radius: 50%;
   animation: admin-spin 0.8s linear infinite;
@@ -742,7 +766,7 @@ a:hover .kpi {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(23 32 51 / 38%);
+  background: rgb(37 36 76 / 42%);
   backdrop-filter: blur(2px);
 }
 
@@ -752,9 +776,9 @@ a:hover .kpi {
   max-height: 90vh;
   overflow-y: auto;
   border: 1px solid var(--a-line);
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--a-surface);
-  box-shadow: 0 24px 70px rgb(23 32 51 / 24%);
+  box-shadow: 0 24px 70px rgb(53 51 112 / 28%);
 }
 
 .admin-modal__head {
@@ -874,8 +898,8 @@ a:hover .kpi {
     overflow-x: auto;
     padding: 10px 12px;
     border-bottom: 1px solid var(--a-line);
-    background: rgb(255 255 255 / 94%);
-    box-shadow: 0 2px 10px rgb(22 34 54 / 4%);
+    background: rgb(239 240 253 / 94%);
+    box-shadow: 0 4px 18px rgb(80 87 166 / 10%);
     backdrop-filter: blur(12px);
   }
 
@@ -890,8 +914,9 @@ a:hover .kpi {
   }
 
   .admin-mobile-bar a[aria-current='page'] {
-    background: #fff7ed;
+    background: #f9f9ff;
     color: var(--a-gold);
+    box-shadow: 0 3px 10px rgb(80 87 166 / 12%);
   }
 
   .admin-pagination {

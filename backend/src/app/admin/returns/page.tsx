@@ -106,7 +106,7 @@ export default function ReturnsPage() {
 
       <div className="admin-toolbar">
         {['ALL', ...returnStatuses].map((value) => (
-          <button key={value} type="button" className="admin-chip" aria-pressed={filter === value} style={{ ['--chip-color' as string]: statusColors[value] ?? '#d4af37' }} onClick={() => setFilter(value)}>
+          <button key={value} type="button" className="admin-chip" aria-pressed={filter === value} style={{ ['--chip-color' as string]: statusColors[value] ?? '#5144c9' }} onClick={() => setFilter(value)}>
             {value}
           </button>
         ))}

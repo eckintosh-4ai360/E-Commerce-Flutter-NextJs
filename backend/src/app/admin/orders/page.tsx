@@ -102,7 +102,7 @@ function OrdersTable() {
               type="button"
               className="admin-chip"
               aria-pressed={status === value}
-              style={{ ['--chip-color' as string]: statusColors[value] ?? '#d4af37' }}
+              style={{ ['--chip-color' as string]: statusColors[value] ?? '#5144c9' }}
               onClick={() => navigate({ status: value, page: 1 })}
             >
               {value}
