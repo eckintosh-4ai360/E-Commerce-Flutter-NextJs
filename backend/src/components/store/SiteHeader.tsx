@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, Search, ShoppingCart, User } from 'lucide-react';
+import { Camera, Heart, Search, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
@@ -74,6 +74,15 @@ export function SiteHeader() {
             autoComplete="off"
             maxLength={100}
           />
+          <Link
+            href="/visual-search"
+            className="header-search__camera"
+            aria-label="Search by photo"
+            title="Search by photo"
+            aria-current={pathname === '/visual-search' ? 'page' : undefined}
+          >
+            <Camera size={19} />
+          </Link>
         </form>
 
         <Link href="/buy-for-me" className="header-buy-for-me" aria-current={pathname === '/buy-for-me' ? 'page' : undefined}>

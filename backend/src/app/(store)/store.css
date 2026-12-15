@@ -576,6 +576,23 @@
   font-size: 14px;
 }
 
+.header-search__camera {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin-right: -8px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+}
+
+.header-search__camera:hover,
+.header-search__camera[aria-current='page'] {
+  background: var(--card);
+  color: var(--ink);
+}
+
 /* Tablets hide the desktop links and the phone tab bar. */
 .header-buy-for-me {
   display: none;
@@ -3177,4 +3194,137 @@
   font-size: 13px;
   color: var(--ink-2);
   word-break: break-word;
+}
+
+/* ---------- Search by photo ---------- */
+
+.visual-search {
+  padding-bottom: 48px;
+}
+
+.visual-search__panel {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 20px 20px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.visual-search__panel.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.visual-search__panel.has-preview {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+.visual-search__prompt {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.visual-search__icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--brand-blue);
+}
+
+.visual-search__hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.visual-search__preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.visual-search__preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.visual-search__scanning {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.visual-search__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.visual-search__actions .btn {
+  gap: 8px;
+}
+
+/* The camera button only helps where the browser can open a camera. */
+@media (hover: hover) and (pointer: fine) {
+  .visual-search__camera {
+    display: none;
+  }
+}
+
+.visual-search__privacy {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.visual-search__alert {
+  max-width: 640px;
+  margin: 16px auto 0;
+}
+
+.visual-search__results {
+  margin-top: 32px;
+}
+
+.visual-search__summary {
+  margin-bottom: 16px;
+}
+
+.visual-search__summary h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.visual-search__results > .visual-search__alert {
+  max-width: none;
+  margin: 0 0 16px;
+}
+
+.visual-search__footer {
+  margin: 24px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
 }
